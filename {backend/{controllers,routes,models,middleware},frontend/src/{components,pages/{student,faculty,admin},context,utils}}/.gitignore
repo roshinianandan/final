@@ -1,0 +1,9 @@
+cd academic-clustering
+```
+Create a file named `.gitignore` with this content:
+```
+node_modules/
+.env
+build/
+dist/
+*.log
