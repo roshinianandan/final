@@ -1,9 +1,24 @@
-cd academic-clustering
-```
-Create a file named `.gitignore` with this content:
-```
+# Dependencies
 node_modules/
+
+# Environment variables
 .env
+backend/.env
+
+# Credentials files
+FACULTY_CREDENTIALS.md
+*.credentials
+*.creds
+
+# React build
 build/
 dist/
+frontend/build/
+
+# Logs
 *.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
