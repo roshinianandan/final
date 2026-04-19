@@ -1,17 +1,24 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { toast } from 'react-toastify';
 import api from '../../utils/api';
 
 const ManageUsers = () => {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [editUser, setEditUser] = useState(null);
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('');
+  const [toast, setToast] = useState(null);
   const [formData, setFormData] = useState({
     name: '', email: '', password: '', role: 'student', studentId: '', department: ''
   });
+
+  const showToast = (msg, type = 'success') => {
+    setToast({ msg, type });
+    setTimeout(() => setToast(null), 3000);
+  };
 
   const fetchUsers = useCallback(async () => {
     try {
@@ -20,16 +27,14 @@ const ManageUsers = () => {
       if (roleFilter) params.role = roleFilter;
       const res = await api.get('/users', { params });
       setUsers(res.data.users);
-    } catch (err) {
-      toast.error('Failed to fetch users');
+    } catch {
+      showToast('Failed to fetch users', 'error');
     } finally {
       setLoading(false);
     }
   }, [search, roleFilter]);
 
-  useEffect(() => {
-    fetchUsers();
-  }, [fetchUsers]);
+  useEffect(() => { fetchUsers(); }, [fetchUsers]);
 
   const openCreate = () => {
     setEditUser(null);
@@ -50,37 +55,52 @@ const ManageUsers = () => {
         const payload = { ...formData };
         if (!payload.password) delete payload.password;
         await api.put(`/users/${editUser._id}`, payload);
-        toast.success('User updated successfully');
+        showToast('User updated successfully');
       } else {
         await api.post('/users', formData);
-        toast.success('User created successfully');
+        showToast('User created successfully');
       }
       setShowModal(false);
       fetchUsers();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Operation failed');
+      showToast(err.response?.data?.message || 'Operation failed', 'error');
     }
   };
 
-  const deleteUser = async (id, name) => {
-    if (!window.confirm(`Delete user "${name}"? This cannot be undone.`)) return;
+  const confirmDelete = (user) => {
+    setDeleteTarget(user);
+    setShowDeleteModal(true);
+  };
+
+  const handleDelete = async () => {
     try {
-      await api.delete(`/users/${id}`);
-      toast.success('User deleted');
+      await api.delete(`/users/${deleteTarget._id}`);
+      showToast('User deleted successfully');
+      setShowDeleteModal(false);
+      setDeleteTarget(null);
       fetchUsers();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Delete failed');
+      showToast(err.response?.data?.message || 'Delete failed', 'error');
     }
   };
 
-  const roleBadge = {
-    admin: 'danger',
-    faculty: 'info',
-    student: 'success'
-  };
+  const roleBadge = { admin: 'danger', faculty: 'info', student: 'success' };
 
   return (
     <div className="container page-container">
+
+      {/* Toast */}
+      {toast && (
+        <div style={{
+          position: 'fixed', top: 20, right: 20, zIndex: 9999,
+          background: toast.type === 'error' ? '#ff4757' : '#00c896',
+          color: '#fff', padding: '0.75rem 1.25rem', borderRadius: 12,
+          boxShadow: '0 4px 20px rgba(0,0,0,0.15)', fontWeight: 600, fontSize: '0.875rem'
+        }}>
+          {toast.type === 'error' ? '❌' : '✅'} {toast.msg}
+        </div>
+      )}
+
       <div className="page-header d-flex align-items-center justify-content-between flex-wrap gap-3">
         <div>
           <h1 className="page-title">Manage Users</h1>
@@ -172,7 +192,7 @@ const ManageUsers = () => {
                     <button className="btn btn-sm btn-outline-primary" onClick={() => openEdit(user)} title="Edit">
                       <i className="bi bi-pencil"></i>
                     </button>
-                    <button className="btn btn-sm btn-outline-danger" onClick={() => deleteUser(user._id, user.name)} title="Delete">
+                    <button className="btn btn-sm btn-outline-danger" onClick={() => confirmDelete(user)} title="Delete">
                       <i className="bi bi-trash"></i>
                     </button>
                   </div>
@@ -183,7 +203,7 @@ const ManageUsers = () => {
         </table>
       </div>
 
-      {/* Modal */}
+      {/* Add/Edit Modal */}
       {showModal && (
         <div className="modal show d-block" style={{ background: 'rgba(0,0,0,0.5)' }}>
           <div className="modal-dialog modal-lg">
@@ -226,7 +246,7 @@ const ManageUsers = () => {
                         </div>
                         <div className="col-md-6">
                           <label className="form-label">Department</label>
-                          <input className="form-control" value={formData.department} onChange={e => setFormData({...formData, department: e.target.value})} placeholder="e.g. Computer Science" />
+                          <input className="form-control" value={formData.department} onChange={e => setFormData({...formData, department: e.target.value})} placeholder="e.g. CSE" />
                         </div>
                       </>
                     )}
@@ -240,6 +260,45 @@ const ManageUsers = () => {
                   </button>
                 </div>
               </form>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── DELETE CONFIRMATION MODAL (in-app, no browser dialog) ── */}
+      {showDeleteModal && deleteTarget && (
+        <div className="modal show d-block" style={{ background: 'rgba(0,0,0,0.55)' }}>
+          <div className="modal-dialog modal-dialog-centered" style={{ maxWidth: 420 }}>
+            <div className="modal-content" style={{ borderRadius: 16, border: 'none', overflow: 'hidden' }}>
+              <div style={{ background: '#fff4f4', padding: '1.5rem 1.5rem 0', textAlign: 'center' }}>
+                <div style={{
+                  width: 60, height: 60, borderRadius: '50%', background: '#ffe0e0',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  fontSize: '1.6rem', margin: '0 auto 1rem'
+                }}>🗑️</div>
+                <h5 style={{ fontWeight: 700, color: '#1a1f71', marginBottom: 8 }}>Delete User</h5>
+                <p style={{ color: '#4b5563', fontSize: '0.95rem', marginBottom: 0 }}>
+                  Are you sure you want to delete <strong>"{deleteTarget.name}"</strong>?
+                  <br />
+                  <span style={{ color: '#ff4757', fontSize: '0.85rem' }}>This action cannot be undone.</span>
+                </p>
+              </div>
+              <div className="modal-footer border-0 justify-content-center gap-3 pb-4 pt-3">
+                <button
+                  className="btn btn-outline-secondary px-4"
+                  style={{ borderRadius: 10 }}
+                  onClick={() => { setShowDeleteModal(false); setDeleteTarget(null); }}
+                >
+                  Cancel
+                </button>
+                <button
+                  className="btn btn-danger px-4"
+                  style={{ borderRadius: 10 }}
+                  onClick={handleDelete}
+                >
+                  <i className="bi bi-trash me-2"></i>Yes, Delete
+                </button>
+              </div>
             </div>
           </div>
         </div>

@@ -41,7 +41,7 @@ const Login = () => {
           <div className="mb-3">
             <label className="form-label">Email Address</label>
             <div className="input-group">
-              <span className="input-group-text" style={{ background: '#f8faff', border: '1.5px solid #e8ecf4', borderRight: 'none' }}>
+              <span className="input-group-text" style={{ background: '#f8fffe', border: '1.5px solid #e8f3f4', borderRight: 'none' }}>
                 <i className="bi bi-envelope text-muted"></i>
               </span>
               <input

@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
+import KMeansPanel from '../../components/KMeansPanel';
 import { Link } from 'react-router-dom';
 import { Doughnut, Bar } from 'react-chartjs-2';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement, Title } from 'chart.js';
 import api from '../../utils/api';
-import KMeansPanel from '../../components/KMeansPanel';
 
 ChartJS.register(ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement, Title);
 
@@ -67,8 +67,9 @@ const AdminDashboard = () => {
   // students          = user accounts with role=student (may be fewer if some CSVs skipped)
   const totalRecords        = recordStats?.total          || 0;
   const studentsInRecords   = userStats?.studentsInRecords || 0;  // unique students in DB records
-  const studentsWithLogins  = userStats?.students          || 0;  // actual login accounts
-  const missingAccounts     = userStats?.missingAccounts   || 0;
+  const studentsWithLogins  = userStats?.studentsWithLogins || 0;  // students who have login accounts
+  const missingAccounts     = userStats?.missingAccounts    || 0;
+  // Only show warning when genuinely missing (missingAccounts > 0)
   const hasMismatch         = missingAccounts > 0;
 
   const clusterData = {
@@ -95,7 +96,7 @@ const AdminDashboard = () => {
   // Stat cards — Students shows studentsInRecords (true count), not just login accounts
   const statCards = [
     { label: 'Total Users',   value: userStats?.total   || 0, icon: 'people-fill',     color: '#1a1f71', bg: 'rgba(26,31,113,0.1)'  },
-    { label: 'Students',      value: studentsInRecords,        icon: 'mortarboard-fill', color: '#00c896', bg: 'rgba(0,200,150,0.1)'  },
+    { label: 'Students',      value: userStats?.students || 0, icon: 'mortarboard-fill', color: '#00c896', bg: 'rgba(0,200,150,0.1)'  },
     { label: 'Faculty',       value: userStats?.faculty || 0, icon: 'person-workspace', color: '#00c2ff', bg: 'rgba(0,194,255,0.1)'  },
     { label: 'Total Records', value: totalRecords,             icon: 'journal-text',     color: '#ff6b35', bg: 'rgba(255,107,53,0.1)' },
   ];
@@ -130,9 +131,9 @@ const AdminDashboard = () => {
             </div>
             <div style={{ fontSize: '0.85rem', color: '#78350f' }}>
               <strong>{studentsInRecords} students</strong> have academic records, but only
-              <strong> {studentsWithLogins} have login accounts</strong>.
-              {' '}<strong>{missingAccounts}</strong> students cannot log in yet.
-              Click <strong>Sync Accounts</strong> to create their logins automatically.
+              <strong>{studentsWithLogins}</strong> have login accounts.
+              <strong> {missingAccounts}</strong> student(s) cannot log in yet.
+              Click <strong>Sync Accounts</strong> to auto-create their login credentials.
             </div>
             {syncMsg && (
               <div className="mt-1 fw-bold" style={{ fontSize: '0.85rem', color: syncMsg.startsWith('✅') ? '#065f46' : '#991b1b' }}>
@@ -156,7 +157,7 @@ const AdminDashboard = () => {
           style={{ background: 'rgba(0,200,150,0.08)', borderRadius: 12, border: '1px solid rgba(0,200,150,0.3)' }}>
           <i className="bi bi-check-circle-fill text-success fs-5"></i>
           <div style={{ fontSize: '0.88rem', color: '#065f46' }}>
-            All <strong>{studentsInRecords} students</strong> have academic records and matching login accounts. ✅
+            All <strong>{userStats?.students || 0} student accounts</strong> are set up and <strong>{studentsInRecords} records</strong> are linked. ✅
           </div>
         </div>
       )}
@@ -277,7 +278,6 @@ const AdminDashboard = () => {
                   <th>Department</th>
                   <th>Students</th>
                   <th>Avg CGPA</th>
-                  <th>Progress</th>
                 </tr>
               </thead>
               <tbody>
@@ -294,15 +294,7 @@ const AdminDashboard = () => {
                         {dept.avgCgpa?.toFixed(2)}
                       </span>
                     </td>
-                    <td style={{ width: '30%' }}>
-                      <div style={{ background: '#f0f4ff', borderRadius: 6, height: 8 }}>
-                        <div style={{
-                          width: `${Math.min((dept.count / Math.max(...(recordStats?.byDepartment?.map(d => d.count) || [1]))) * 100, 100)}%`,
-                          background: DEPT_COLORS[i % DEPT_COLORS.length],
-                          borderRadius: 6, height: 8, transition: 'width 0.5s'
-                        }}></div>
-                      </div>
-                    </td>
+
                   </tr>
                 ))}
               </tbody>

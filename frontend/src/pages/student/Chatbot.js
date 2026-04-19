@@ -196,16 +196,6 @@ const Chatbot = () => {
                 </button>
               ))}
             </div>
-
-            <div className="mt-4 p-3" style={{ background: '#f8faff', borderRadius: 12, border: '1px solid #e8ecf4' }}>
-              <div style={{ fontWeight: 600, fontSize: '0.8rem', marginBottom: 6 }}>
-                <i className="bi bi-shield-check me-2 text-success"></i>About AcadBot
-              </div>
-              <p style={{ fontSize: '0.75rem', color: '#6b7280', margin: 0, lineHeight: 1.6 }}>
-                AcadBot is powered by Claude AI and is specialized for academic guidance.
-                It provides personalized suggestions based on your performance cluster and metrics.
-              </p>
-            </div>
           </div>
         </div>
       </div>

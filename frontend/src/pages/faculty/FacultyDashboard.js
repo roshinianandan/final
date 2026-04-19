@@ -4,7 +4,6 @@ import { Doughnut } from 'react-chartjs-2';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
 import api from '../../utils/api';
 import { useAuth } from '../../context/AuthContext';
-import KMeansPanel from '../../components/KMeansPanel';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
@@ -209,8 +208,7 @@ const FacultyDashboard = () => {
       </div>
 
       {/* ── K-MEANS PANEL ───────────────────────────────────────── */}
-      <KMeansPanel onComplete={fetchStats} fixedDepartment={user?.department} />
-    </div>
+</div>
   );
 };
 

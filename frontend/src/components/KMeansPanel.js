@@ -50,49 +50,8 @@ const KMeansPanel = ({ onComplete, fixedDepartment }) => {
 
   return (
     <div className="form-card mb-4" style={{ border: '2px solid rgba(26,31,113,0.15)', background: 'linear-gradient(135deg, #f8faff, #fff)' }}>
-      {/* Header */}
-      <div className="d-flex align-items-center gap-3 mb-4">
-        <div style={{
-          width: 52, height: 52, borderRadius: 14,
-          background: 'linear-gradient(135deg, #1a1f71, #2d35a8)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: '1.4rem', color: '#fff', flexShrink: 0
-        }}>
-          🔬
-        </div>
-        <div>
-          <h5 style={{ fontFamily: 'Space Grotesk', fontWeight: 700, margin: 0, color: '#1a1f71' }}>
-            K-Means Clustering Engine
-          </h5>
-          <p className="text-muted mb-0" style={{ fontSize: '0.85rem' }}>
-            Run K-Means algorithm (k=3) to dynamically cluster students based on CGPA, Attendance, Internal Marks & Backlogs
-          </p>
-        </div>
-      </div>
 
-      {/* How it works */}
-      <div className="mb-4 p-3" style={{ background: 'rgba(26,31,113,0.04)', borderRadius: 12, border: '1px solid rgba(26,31,113,0.1)' }}>
-        <div className="fw-bold mb-2" style={{ fontSize: '0.85rem', color: '#1a1f71' }}>
-          <i className="bi bi-info-circle me-2"></i>How K-Means Works
-        </div>
-        <div className="row g-2" style={{ fontSize: '0.8rem', color: '#4b5563' }}>
-          {[
-            { step: '1', text: 'Normalizes CGPA, Attendance, Internal Marks, Backlogs to 0–1 scale' },
-            { step: '2', text: 'Initializes 3 centroids spread across performance range (high/mid/low)' },
-            { step: '3', text: 'Iteratively assigns each student to nearest centroid using Euclidean distance' },
-            { step: '4', text: 'Recalculates centroids until convergence, then maps to A/B/C labels' },
-          ].map(({ step, text }) => (
-            <div key={step} className="col-md-6 d-flex gap-2 align-items-start">
-              <span style={{
-                width: 20, height: 20, borderRadius: '50%', background: '#1a1f71',
-                color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: '0.7rem', fontWeight: 700, flexShrink: 0, marginTop: 1
-              }}>{step}</span>
-              <span>{text}</span>
-            </div>
-          ))}
-        </div>
-      </div>
+
 
       {/* Filter options */}
       <div className="row g-3 mb-4">
@@ -118,7 +77,7 @@ const KMeansPanel = ({ onComplete, fixedDepartment }) => {
             {running ? (
               <><span className="spinner-border spinner-border-sm me-2"></span>Running K-Means...</>
             ) : (
-              <><i className="bi bi-cpu me-2"></i>Run K-Means Clustering</>
+              <><i className="bi bi-cpu me-2"></i>Run Clustering</>
             )}
           </button>
         </div>
