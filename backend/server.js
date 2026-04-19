@@ -14,7 +14,8 @@ app.use(cors({
     if (!origin) return callback(null, true);
     const allowedOrigins = [
       'http://localhost:3000',
-      'http://localhost:3001'
+      'http://localhost:3001',
+      'https://final-kohl-alpha-95.vercel.app'
     ];
     if (allowedOrigins.some(allowed => origin.startsWith(allowed))) {
       callback(null, true);
